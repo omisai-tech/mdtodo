@@ -190,14 +190,6 @@ kbd {
   margin-left: auto;
   opacity: 0.7;
 }
-.local-note {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  padding: 10px 6px;
-  font-size: 11px;
-  color: var(--muted-foreground);
-}
 .main-shell {
   display: flex;
   flex-direction: column;
@@ -234,16 +226,6 @@ kbd {
   justify-content: space-between;
   gap: 16px;
   margin-bottom: 30px;
-}
-.eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 14px;
-  color: var(--primary);
-  font-size: 9px;
-  font-weight: 600;
-  letter-spacing: 1.7px;
 }
 .page-heading h1 {
   font-size: 32px;
@@ -559,10 +541,6 @@ progress::-moz-progress-bar {
   }
   .page-heading h1 {
     font-size: 25px;
-  }
-  .eyebrow {
-    font-size: 8px;
-    letter-spacing: 1px;
   }
   .overview-card {
     flex-wrap: wrap;
