@@ -1,5 +1,5 @@
 {
-  "name": "mdtodo",
+  "name": "@omisai/mdtodo",
   "version": "0.1.0",
   "private": true,
   "type": "module",
