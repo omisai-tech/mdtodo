@@ -75,11 +75,6 @@ export function App() {
     "board",
     "raw",
   ] as const);
-  const [theme, setTheme] = usePreference("mdtodo.theme", "system", [
-    "light",
-    "dark",
-    "system",
-  ] as const);
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
   const [editing, setEditing] = useState<EditDraft>();
   const [creating, setCreating] = useState<CreateDraft>();
@@ -150,17 +145,6 @@ export function App() {
         setSelected(workspace.files[0]?.id ?? "all");
     }
   }, [workspace]);
-  useEffect(() => {
-    const media = matchMedia("(prefers-color-scheme: dark)");
-    const apply = () =>
-      document.documentElement.classList.toggle(
-        "dark",
-        theme === "dark" || (theme === "system" && media.matches),
-      );
-    apply();
-    media.addEventListener("change", apply);
-    return () => media.removeEventListener("change", apply);
-  }, [theme]);
   const docs = Object.values(documents)
     .filter((doc) => selected === "all" || doc.id === selected)
     .sort((a, b) => a.path.localeCompare(b.path));
@@ -384,8 +368,6 @@ export function App() {
           setFilter(value);
           if (view === "raw") setView("list");
         }}
-        theme={theme}
-        setTheme={setTheme}
         focusSearch={focusSearch}
       />
       <div className="main-shell">
