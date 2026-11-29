@@ -7,7 +7,6 @@ import {
   CircleCheck,
   FileText,
   AlertCircle,
-  ArrowUpRight,
   Sun,
   Moon,
   Monitor,
@@ -151,11 +150,6 @@ export function Sidebar({
           </p>
         )}
       </nav>
-      <div className="local-note">
-        <span className="size-1.5 rounded-full bg-primary" />
-        <span>Plain text. Yours to keep.</span>
-        <ArrowUpRight className="ml-auto size-3.5" />
-      </div>
       <div className="flex items-center justify-between border-t pt-4">
         <span className="pl-2 text-xs text-muted-foreground">Appearance</span>
         <div className="flex rounded-lg border p-0.5">
