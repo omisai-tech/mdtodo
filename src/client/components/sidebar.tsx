@@ -7,15 +7,13 @@ import {
   CircleCheck,
   FileText,
   AlertCircle,
-  Sun,
-  Moon,
-  Monitor,
   X,
 } from "lucide-react";
 import type { WorkspaceState } from "../../shared/models";
 import type { Filter } from "../types";
 import { Button } from "./ui/button";
 import { cn } from "../lib/utils";
+import { Appearance } from "./appearance";
 interface Props {
   workspace?: WorkspaceState;
   sidebar: boolean;
@@ -24,8 +22,6 @@ interface Props {
   setSelected: (id: string) => void;
   filter: Filter;
   setFilter: (value: Filter) => void;
-  theme: "light" | "dark" | "system";
-  setTheme: (value: "light" | "dark" | "system") => void;
   focusSearch: () => void;
 }
 export function Sidebar({
@@ -36,8 +32,6 @@ export function Sidebar({
   setSelected,
   filter,
   setFilter,
-  theme,
-  setTheme,
   focusSearch,
 }: Props) {
   return (
@@ -122,7 +116,7 @@ export function Sidebar({
         <span>{workspace?.files.length ?? 0}</span>
       </div>
       <nav
-        className="mt-3 min-h-0 flex-1 space-y-1 overflow-y-auto"
+        className="mt-3 min-h-20 flex-1 space-y-1 overflow-y-auto"
         aria-label="Markdown files"
       >
         {workspace?.files.map((file) => (
@@ -150,31 +144,7 @@ export function Sidebar({
           </p>
         )}
       </nav>
-      <div className="flex items-center justify-between border-t pt-4">
-        <span className="pl-2 text-xs text-muted-foreground">Appearance</span>
-        <div className="flex rounded-lg border p-0.5">
-          {(
-            [
-              ["light", Sun],
-              ["dark", Moon],
-              ["system", Monitor],
-            ] as const
-          ).map(([value, Icon]) => (
-            <Button
-              key={value}
-              aria-label={`${value} theme`}
-              aria-pressed={theme === value}
-              title={`${value} theme`}
-              variant={theme === value ? "secondary" : "ghost"}
-              size="icon"
-              className="size-7"
-              onClick={() => setTheme(value)}
-            >
-              <Icon className="!size-3.5" />
-            </Button>
-          ))}
-        </div>
-      </div>
+      <Appearance />
     </aside>
   );
 }
