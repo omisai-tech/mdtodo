@@ -1,0 +1,2 @@
+# The CRLF preservation fixture must be checked out with CRLF on every platform.
+tests/fixtures/crlf.md text eol=crlf
