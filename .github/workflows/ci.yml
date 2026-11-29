@@ -4,6 +4,11 @@ on:
     branches: [main, master]
   pull_request:
   workflow_call:
+    inputs:
+      release-version:
+        description: Version to apply before release verification
+        type: string
+        required: false
 
 permissions:
   contents: read
@@ -31,13 +36,23 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.5
+      - name: Apply release version
+        if: inputs.release-version != ''
+        env:
+          RELEASE_TYPE: custom
+          RELEASE_VERSION: ${{ inputs.release-version }}
+        run: bun scripts/release-version.ts
       - run: bun install --frozen-lockfile
       - name: Check release version
-        if: startsWith(github.ref, 'refs/tags/')
-        run: bun -e 'if (process.env.GITHUB_REF_NAME !== "v" + (await Bun.file("package.json").json()).version) throw new Error("Tag must match package.json version")'
+        if: inputs.release-version != '' || startsWith(github.ref, 'refs/tags/')
+        env:
+          EXPECTED_VERSION: ${{ inputs.release-version || github.ref_name }}
+        run: bun -e 'if (process.env.EXPECTED_VERSION?.replace(/^v/, "") !== (await Bun.file("package.json").json()).version) throw new Error("Release version must match package.json")'
       - run: bun run typecheck
       - run: bun test
       - run: bun run build --target=bun-${{ matrix.target }}
