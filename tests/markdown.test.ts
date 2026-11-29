@@ -11,6 +11,8 @@ import {
 const fixture = await Bun.file(
   new URL("./fixtures/mixed.md", import.meta.url),
 ).text();
+const lfFixture = fixture.replaceAll("\r\n", "\n");
+const crlfFixture = lfFixture.replaceAll("\n", "\r\n");
 describe("Markdown parser", () => {
   test("GFM, frontmatter, nested tasks, heading levels, Unicode and duplicates", () => {
     const doc = parseMarkdown(fixture);
@@ -56,8 +58,8 @@ describe("targeted mutations", () => {
   test("appends sections without changing existing bytes or task structure", () => {
     for (const raw of [
       "",
-      fixture,
-      fixture.replaceAll("\n", "\r\n"),
+      lfFixture,
+      crlfFixture,
       "# Tasks",
       "- [ ] Parent\n  - [x] Child",
       "---\ntitle: Keep this\n---\n",
@@ -130,8 +132,8 @@ describe("targeted mutations", () => {
   });
   test("completion changes exactly one byte, including CRLF and uppercase", () => {
     for (const raw of [
-      fixture,
-      fixture.replaceAll("\n", "\r\n"),
+      lfFixture,
+      crlfFixture,
       "- [X] Last line",
     ]) {
       const doc = parseMarkdown(raw);
@@ -145,19 +147,22 @@ describe("targeted mutations", () => {
       }
     }
   });
-  test("title edit preserves formatting outside title, indentation, children and trailing spaces", () => {
-    const doc = parseMarkdown(fixture);
-    const task = doc.tasks.find((t) => t.title === "Parent **task**")!;
-    expect(editTask(doc, task.id, { title: "New **title**" })).toBe(
-      fixture.slice(0, task.titleStart) +
-        "New **title**" +
-        fixture.slice(task.titleEnd),
-    );
-    const done = doc.tasks.find((t) => t.title === "Already done")!;
-    expect(editTask(doc, done.id, { title: "Done" })).toContain(
-      "* [X] Done  \n",
-    );
-  });
+  for (const [label, eol, raw] of [
+    ["LF", "\n", lfFixture],
+    ["CRLF", "\r\n", crlfFixture],
+  ] as const) {
+    test(`title edit preserves formatting outside title, indentation, children and trailing spaces (${label})`, () => {
+      const doc = parseMarkdown(raw);
+      const task = doc.tasks.find((t) => t.title === "Parent **task**")!;
+      expect(editTask(doc, task.id, { title: "New **title**" })).toBe(
+        raw.replace("Parent **task**", "New **title**"),
+      );
+      const done = doc.tasks.find((t) => t.title === "Already done")!;
+      const result = editTask(doc, done.id, { title: "Done" });
+      expect(result).toBe(raw.replace("Already done", "Done"));
+      expect(result).toContain(`* [X] Done  ${eol}`);
+    });
+  }
   test("parent completion does not complete children", () => {
     const doc = parseMarkdown(fixture);
     const parent = doc.tasks.find((t) => t.title === "Parent **task**")!;
