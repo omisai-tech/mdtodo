@@ -1,0 +1,5 @@
+[serve.static]
+plugins = ["./scripts/tailwind-plugin.ts"]
+
+[test]
+root = "./tests"
