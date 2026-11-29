@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtemp, rm, mkdir, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { checkMobileThemes, checkThemePreferences } from "./theme-smoke";
 
 const platform = process.platform === "win32" ? "windows" : process.platform;
 const executable = resolve(
@@ -43,9 +44,10 @@ try {
     }
   }, "Server did not become ready");
   browser = await chromium.launch();
-  const page = await browser.newPage({
+  const context = await browser.newContext({
     viewport: { width: 1440, height: 1000 },
   });
+  const page = await context.newPage();
   const errors: string[] = [];
   const external: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
@@ -276,12 +278,12 @@ try {
     async () => (await readFile(path, "utf8")).includes("Saved with shortcut"),
     "Raw keyboard save failed",
   );
-  await page.getByRole("button", { name: "dark theme", exact: true }).click();
-  assert(
-    await page
-      .locator("html")
-      .evaluate((element) => element.classList.contains("dark")),
-  );
+  await checkThemePreferences(page);
+  // Theme reload checks reset the current document selection.
+  await page
+    .getByRole("navigation", { name: "Markdown files", exact: true })
+    .getByTitle("TODO.md", { exact: true })
+    .click();
   await page.setViewportSize({ width: 390, height: 844 });
   await page
     .getByRole("button", { name: "Close sidebar", exact: true })
@@ -327,10 +329,11 @@ try {
   await page.reload();
   await page.getByRole("button", { name: "First task", exact: true }).waitFor();
   await page.screenshot({ path: "test-results/mobile-section.png", fullPage: true });
+  await checkMobileThemes(page);
   assert.deepEqual(errors, [], "Browser runtime/CSP errors");
   assert.deepEqual(external, [], "Unexpected third-party network requests");
   console.log(
-    "PASS: browser CRUD, section creation in list/board, section draft conflicts, file destinations, nesting, undo, search/filter, board drag, external-edit conflict, raw save, themes and mobile smoke.",
+    "PASS: browser CRUD, section creation in list/board, section draft conflicts, file destinations, nesting, undo, search/filter, board drag, external-edit conflict, raw save, theme palettes/preferences/system mode/storage fallback and mobile smoke.",
   );
 } finally {
   await browser?.close();
