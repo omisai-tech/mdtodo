@@ -1,0 +1,38 @@
+name: Release
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    uses: ./.github/workflows/ci.yml
+
+  release:
+    needs: verify
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: mdtodo-*
+          merge-multiple: true
+          path: dist
+      - run: bun scripts/checksums.ts
+      - name: Publish binaries and target execution records
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/mdtodo-* dist/SHA256SUMS --clobber
+          else
+            gh release create "$TAG" dist/mdtodo-* dist/SHA256SUMS --verify-tag --generate-notes --title "mdtodo $TAG"
+          fi
