@@ -360,6 +360,17 @@ export function App() {
     deleteOne,
     mutate,
   };
+  const status = busy
+    ? "Saving to disk…"
+    : connection === "offline"
+      ? "Server unavailable"
+      : connection === "loading"
+        ? "Opening workspace…"
+        : rawDirty || editing || creating?.value || creatingSection?.value
+          ? "Unsaved draft in this tab"
+          : workspace?.readonly
+            ? "Read-only"
+            : undefined;
   return (
     <div className="app-shell">
       <Sidebar
@@ -410,24 +421,20 @@ export function App() {
                     : "bg-muted-foreground animate-pulse",
               )}
             />
-            <span className="hidden sm:inline">
-              {connection === "ready"
-                ? data.live
-                  ? "Live sync"
-                  : "Polling · reconnecting"
-                : connection === "offline"
-                  ? "Disconnected"
-                  : "Connecting"}
-            </span>
+            {(connection !== "ready" || !data.live) && (
+              <span className="hidden sm:inline">
+                {connection === "ready"
+                  ? "Polling · reconnecting"
+                  : connection === "offline"
+                    ? "Disconnected"
+                    : "Connecting"}
+              </span>
+            )}
           </div>
         </header>
         <main className="main-content" id="main-content">
           <div className="page-heading">
             <div>
-              <div className="eyebrow">
-                <span className="h-px w-6 bg-primary" /> A LITTLE MORE CLEAR
-                SPACE
-              </div>
               <h1>{title}</h1>
               <p className="mt-2 text-sm text-muted-foreground">
                 {total
@@ -803,27 +810,12 @@ export function App() {
               ? `${workspace?.files.length ?? 0} Markdown files`
               : title}
           </span>
-          <span className="ml-auto flex items-center gap-1.5">
-            {busy ? (
-              <>
-                <RefreshCw className="size-3 animate-spin" /> Saving to disk…
-              </>
-            ) : connection === "offline" ? (
-              "Server unavailable"
-            ) : connection === "loading" ? (
-              "Opening workspace…"
-            ) : rawDirty ||
-              editing ||
-              creating?.value ||
-              creatingSection?.value ? (
-              "Unsaved draft in this tab"
-            ) : (
-              <>
-                <Check className="size-3" />{" "}
-                {workspace?.readonly ? "Read-only" : "Changes saved to disk"}
-              </>
-            )}
-          </span>
+          {status && (
+            <span className="ml-auto flex items-center gap-1.5">
+              {busy && <RefreshCw className="size-3 animate-spin" />}
+              {status}
+            </span>
+          )}
         </footer>
       </div>
     </div>
