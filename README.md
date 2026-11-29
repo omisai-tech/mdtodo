@@ -19,7 +19,8 @@ no accounts, databases, telemetry, cloud services, CDN assets or runtime downloa
   handling. Unsaved drafts survive external edits and switching views/files.
 - Synchronize external editor/agent changes through directory watching and SSE.
 - Undo the latest UI mutation if its resulting revision is still current.
-- Use keyboard controls, responsive layouts, and light, dark or system themes.
+- Use keyboard controls, responsive layouts, and light, dark or system themes
+  with a saved Sage, Slate, Ocean, Violet or Sand style shared across modes.
 
 ## Current verification status
 
@@ -120,11 +121,19 @@ supported. The raw editor remains available for structural changes.
 Move up/down and Move to section menu actions provide a keyboard alternative to
 dragging. Filtering retains ancestors as context when a nested task matches.
 
+Use **Appearance** at the bottom of the sidebar to choose Light, Dark or System
+mode, then choose a **Style**: Sage (the original palette), Slate, Ocean, Violet
+or Sand. The same style applies in both light and dark mode. System mode follows
+your OS appearance while keeping the chosen style. The mode and style are
+remembered across reloads in the same browser at the same server address and
+port. When browser storage is unavailable, choices last for the current tab.
+
 The raw editor shows the actual source, not rendered HTML. It preserves an unsaved
 draft when a file changes or disappears, shows the latest version separately, and
 requires reload or explicit manual reapplication before saving a conflict. Drafts
 live only in tab memory; closing/reloading the tab loses them after the browser's
-unsaved-change warning. Theme and selected view are the only localStorage entries.
+unsaved-change warning. Theme mode, theme style and selected view are the
+only localStorage preferences.
 Task data is never persisted in browser storage.
 
 ## Development
@@ -154,7 +163,8 @@ On a minimal Linux CI host, use `install --with-deps chromium`. Playwright is a
 development-only dependency and is not included in the executable. The test covers
 CRUD, section creation in list/board views, section draft conflicts and file
 destinations, nested tasks, delete/undo, search/filtering, board dragging,
-SSE-driven raw conflicts, keyboard save, themes and a narrow viewport. Screenshots
+SSE-driven raw conflicts, keyboard save, all theme styles, saved preferences,
+system appearance changes, unavailable storage and narrow/short viewports. Screenshots
 go to the ignored `test-results/` directory. Tests fail rather than silently skip when the
 server or browser cannot start.
 
@@ -336,9 +346,26 @@ executes isolated binaries on Linux x64/ARM64, macOS x64/ARM64 and Windows x64/A
 It also runs the Chromium workflow on Linux x64. These workflows have not been run
 from this initial restricted checkout; runner labels depend on repository access.
 
-Pushing a `v*` tag matching `package.json` invokes the same verification workflow.
-Only after every target passes does the release job generate combined SHA-256
-checksums and attach binaries and execution records to the GitHub release.
+Run **Actions → Release → Run workflow** on the branch to release. Choose
+`patch` (default), `minor`, or `major` to increment `package.json`, or choose
+`custom` and enter an `X.Y.Z` version (an optional `v` prefix is accepted).
+Custom versions cannot go backwards; the current version is allowed for an
+initial release. Leave the version field empty for automatic increments.
+
+The workflow applies the selected version before running the same verification
+on every target. `package.json` is the single version source for the CLI, API,
+and compiled binaries; the Bun lockfile has no application version to update.
+Only after every target passes does the workflow commit any version change to
+the selected branch, push that commit and its `vX.Y.Z` tag together, and publish
+a GitHub release with generated notes, combined SHA-256 checksums, binaries,
+and execution records. Releases are triggered manually; pushing a tag does not
+start one. The workflow token needs permission to push to the selected branch
+and create tags and releases under the repository's protection rules.
+
+Release runs are serialized. If the branch advances during verification, the
+push fails without creating the tag; start a new run from the updated branch.
+If publishing fails after the push, rerun the failed job: it reuses the tag only
+when its source matches the verified source.
 No target is declared verified merely because an artifact was cross-compiled.
 
 MIT licensed. See `LICENSE`, `THIRD_PARTY_NOTICES.md`, and `AGENTS.md`.
