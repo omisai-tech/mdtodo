@@ -352,6 +352,11 @@ Run **Actions → Release → Run workflow** on the branch to release. Choose
 Custom versions cannot go backwards; the current version is allowed for an
 initial release. Leave the version field empty for automatic increments.
 
+The workflow must be on the repository's default branch for **Run workflow** to
+appear. Pushing a change to `.github/workflows/release.yml` on `main` or `master`
+runs a small registration job so GitHub can discover the workflow in Actions.
+Version changes, verification, and publishing only run after a manual dispatch.
+
 The workflow applies the selected version before running the same verification
 on every target. `package.json` is the single version source for the CLI, API,
 and compiled binaries; the Bun lockfile has no application version to update.
